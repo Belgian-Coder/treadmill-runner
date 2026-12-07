@@ -1174,17 +1174,23 @@ function Invoke-InfrastructureRefresh {
     }
     $previousHelperHash = Get-FileSha256 -Path $HelperPath
     $previousGuardianHash = Get-FileSha256 -Path $GuardianPath
-    if ((Get-FileSha256 -Path (Join-Path $UpdaterRoot 'signing.cer')) -ne [string]$preconditions.certificateHash -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Actions.Execute -ne [string]$preconditions.updateExecute -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Actions.Arguments -ne [string]$preconditions.updateArguments -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.UserId -ne [string]$preconditions.updatePrincipalUserId -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.LogonType -ne [string]$preconditions.updatePrincipalLogonType -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.RunLevel -ne [string]$preconditions.updatePrincipalRunLevel -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Actions.Execute -ne [string]$preconditions.guardianExecute -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Actions.Arguments -ne [string]$preconditions.guardianArguments -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.UserId -ne [string]$preconditions.guardianPrincipalUserId -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.LogonType -ne [string]$preconditions.guardianPrincipalLogonType -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.RunLevel -ne [string]$preconditions.guardianPrincipalRunLevel) {
+    if ((Get-FileSha256 -Path (Join-Path $UpdaterRoot 'signing.cer')) -ne [string]$preconditions.certificateHash) {
+      throw 'The pinned certificate or protected task contract changed before handoff.'
+    }
+    # Task Scheduler queries are expensive under load. Read each protected task once
+    # while preserving every pinned action and principal field comparison.
+    $updateTask = Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop
+    $guardianTask = Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop
+    if ([string]$updateTask.Actions.Execute -ne [string]$preconditions.updateExecute -or
+        [string]$updateTask.Actions.Arguments -ne [string]$preconditions.updateArguments -or
+        [string]$updateTask.Principal.UserId -ne [string]$preconditions.updatePrincipalUserId -or
+        [string]$updateTask.Principal.LogonType -ne [string]$preconditions.updatePrincipalLogonType -or
+        [string]$updateTask.Principal.RunLevel -ne [string]$preconditions.updatePrincipalRunLevel -or
+        [string]$guardianTask.Actions.Execute -ne [string]$preconditions.guardianExecute -or
+        [string]$guardianTask.Actions.Arguments -ne [string]$preconditions.guardianArguments -or
+        [string]$guardianTask.Principal.UserId -ne [string]$preconditions.guardianPrincipalUserId -or
+        [string]$guardianTask.Principal.LogonType -ne [string]$preconditions.guardianPrincipalLogonType -or
+        [string]$guardianTask.Principal.RunLevel -ne [string]$preconditions.guardianPrincipalRunLevel) {
       throw 'The pinned certificate or protected task contract changed before handoff.'
     }
     Write-RefreshReady -Path $ReadyPath -Token $ReadyToken
@@ -1193,17 +1199,22 @@ function Invoke-InfrastructureRefresh {
     $maintenanceMutex = New-MaintenanceMutex
     if (-not (Wait-MaintenanceMutex -Mutex $maintenanceMutex -TimeoutMilliseconds 30000)) { throw 'The update maintenance lock could not be acquired after handoff.' }
     $maintenanceMutexHeld = $true
-    if ((Get-FileSha256 -Path (Join-Path $UpdaterRoot 'signing.cer')) -ne [string]$preconditions.certificateHash -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Actions.Execute -ne [string]$preconditions.updateExecute -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Actions.Arguments -ne [string]$preconditions.updateArguments -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.UserId -ne [string]$preconditions.updatePrincipalUserId -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.LogonType -ne [string]$preconditions.updatePrincipalLogonType -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop).Principal.RunLevel -ne [string]$preconditions.updatePrincipalRunLevel -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Actions.Execute -ne [string]$preconditions.guardianExecute -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Actions.Arguments -ne [string]$preconditions.guardianArguments -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.UserId -ne [string]$preconditions.guardianPrincipalUserId -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.LogonType -ne [string]$preconditions.guardianPrincipalLogonType -or
-        [string](Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop).Principal.RunLevel -ne [string]$preconditions.guardianPrincipalRunLevel) {
+    if ((Get-FileSha256 -Path (Join-Path $UpdaterRoot 'signing.cer')) -ne [string]$preconditions.certificateHash) {
+      throw 'The pinned certificate or protected task actions changed during activation.'
+    }
+    # Re-read after acquiring the mutex so the security contract is fresh.
+    $updateTask = Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop
+    $guardianTask = Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop
+    if ([string]$updateTask.Actions.Execute -ne [string]$preconditions.updateExecute -or
+        [string]$updateTask.Actions.Arguments -ne [string]$preconditions.updateArguments -or
+        [string]$updateTask.Principal.UserId -ne [string]$preconditions.updatePrincipalUserId -or
+        [string]$updateTask.Principal.LogonType -ne [string]$preconditions.updatePrincipalLogonType -or
+        [string]$updateTask.Principal.RunLevel -ne [string]$preconditions.updatePrincipalRunLevel -or
+        [string]$guardianTask.Actions.Execute -ne [string]$preconditions.guardianExecute -or
+        [string]$guardianTask.Actions.Arguments -ne [string]$preconditions.guardianArguments -or
+        [string]$guardianTask.Principal.UserId -ne [string]$preconditions.guardianPrincipalUserId -or
+        [string]$guardianTask.Principal.LogonType -ne [string]$preconditions.guardianPrincipalLogonType -or
+        [string]$guardianTask.Principal.RunLevel -ne [string]$preconditions.guardianPrincipalRunLevel) {
       throw 'The pinned certificate or protected task actions changed during activation.'
     }
     $parentProcess = Get-Process -Id ([int]$preconditions.parentProcessId) -ErrorAction SilentlyContinue

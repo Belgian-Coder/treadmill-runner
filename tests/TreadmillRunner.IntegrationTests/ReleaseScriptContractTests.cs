@@ -692,7 +692,10 @@ public sealed class ReleaseScriptContractTests
     string scriptPath = Path.Combine(root, "terminal-rollback-test.ps1");
     string guards = source.Substring(guardStart, guardEnd - guardStart);
     string journal = source.Substring(journalStart, journalEnd - journalStart);
-    string mutex = source.Substring(mutexStart, mutexEnd - mutexStart);
+    string isolatedMutexName = $"Local\\TreadmillRunner.TerminalRollbackTests.{Guid.NewGuid():N}";
+    string mutex = source.Substring(mutexStart, mutexEnd - mutexStart)
+      .Replace("'Global\\TreadmillRunnerGateway.Maintenance'", $"'{isolatedMutexName}'", StringComparison.Ordinal);
+    Assert.DoesNotContain("Global\\TreadmillRunnerGateway.Maintenance", mutex, StringComparison.Ordinal);
     string stale = source.Substring(staleStart, staleEnd - staleStart);
     string testScript = $$"""
     $ErrorActionPreference = 'Stop'
@@ -1013,6 +1016,38 @@ if ($child.ExitCode -ne 0) { throw "Nested capture exited with $($child.ExitCode
     finally
     {
       if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+    }
+  }
+
+  [Fact]
+  public void Protected_helper_refresh_caches_task_contract_reads_but_rechecks_after_mutex()
+  {
+    string helper = File.ReadAllText(Path.Combine(ProjectRoot, "src", "TreadmillRunner.Gateway", "Updates", "update-helper.ps1"));
+
+    Assert.Equal(3, helper.Split("Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate' -ErrorAction Stop", StringSplitOptions.None).Length - 1);
+    Assert.Equal(3, helper.Split("Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian' -ErrorAction Stop", StringSplitOptions.None).Length - 1);
+
+    int readySignal = helper.IndexOf("Write-RefreshReady -Path $ReadyPath -Token $ReadyToken", StringComparison.Ordinal);
+    int mutexAcquired = helper.IndexOf("$maintenanceMutexHeld = $true", readySignal, StringComparison.Ordinal);
+    int freshUpdateTask = helper.IndexOf("$updateTask = Get-ScheduledTask -TaskName 'TreadmillRunnerUpdate'", mutexAcquired, StringComparison.Ordinal);
+    int freshGuardianTask = helper.IndexOf("$guardianTask = Get-ScheduledTask -TaskName 'TreadmillRunnerGuardian'", mutexAcquired, StringComparison.Ordinal);
+    Assert.True(readySignal >= 0 && mutexAcquired > readySignal && freshUpdateTask > mutexAcquired && freshGuardianTask > freshUpdateTask);
+
+    foreach (string pinnedField in new[]
+    {
+      "$updateTask.Actions.Execute -ne [string]$preconditions.updateExecute",
+      "$updateTask.Actions.Arguments -ne [string]$preconditions.updateArguments",
+      "$updateTask.Principal.UserId -ne [string]$preconditions.updatePrincipalUserId",
+      "$updateTask.Principal.LogonType -ne [string]$preconditions.updatePrincipalLogonType",
+      "$updateTask.Principal.RunLevel -ne [string]$preconditions.updatePrincipalRunLevel",
+      "$guardianTask.Actions.Execute -ne [string]$preconditions.guardianExecute",
+      "$guardianTask.Actions.Arguments -ne [string]$preconditions.guardianArguments",
+      "$guardianTask.Principal.UserId -ne [string]$preconditions.guardianPrincipalUserId",
+      "$guardianTask.Principal.LogonType -ne [string]$preconditions.guardianPrincipalLogonType",
+      "$guardianTask.Principal.RunLevel -ne [string]$preconditions.guardianPrincipalRunLevel",
+    })
+    {
+      Assert.Equal(2, helper.Split(pinnedField, StringSplitOptions.None).Length - 1);
     }
   }
 
