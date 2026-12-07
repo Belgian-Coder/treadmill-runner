@@ -111,7 +111,7 @@ public sealed class BleReliabilityStoreTests : IAsyncLifetime
 
     await using (TreadmillRunnerDbContext context = await _factory.CreateDbContextAsync())
     {
-      await context.Database.ExecuteSqlInterpolatedAsync(
+      await context.Database.ExecuteSqlAsync(
         $"UPDATE BleReliabilityIncidents SET RecoveredAtUnixMilliseconds = {102L}, RecoveredConnectionGeneration = {2L} WHERE DeviceEnrollmentId = {enrollmentId};");
     }
 
@@ -134,7 +134,7 @@ public sealed class BleReliabilityStoreTests : IAsyncLifetime
   {
     long? recoveredGeneration = recoveredAt is null ? null : 2L;
     await using TreadmillRunnerDbContext context = await _factory.CreateDbContextAsync();
-    await context.Database.ExecuteSqlInterpolatedAsync($"""
+    await context.Database.ExecuteSqlAsync($"""
       INSERT INTO BleReliabilityIncidents
         (Id, DeviceEnrollmentId, Role, DeviceDisplayName, StartedAtUnixMilliseconds,
          RecoveredAtUnixMilliseconds, FirstConnectionGeneration, RecoveredConnectionGeneration,

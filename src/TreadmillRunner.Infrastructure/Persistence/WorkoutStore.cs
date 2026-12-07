@@ -129,7 +129,7 @@ public sealed class WorkoutStore(IDbContextFactory<TreadmillRunnerDbContext> con
     if (take is < 1 or > 12) throw new ArgumentOutOfRangeException(nameof(take), "Reuse take must be between 1 and 12.");
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
     IQueryable<WorkoutSessionEntity> recentCompleted = context.WorkoutSessions
-      .FromSqlInterpolated($"""
+      .FromSql($"""
         SELECT * FROM "WorkoutSessions"
         WHERE "UserProfileId" = {userProfileId}
           AND "State" = 'Completed'

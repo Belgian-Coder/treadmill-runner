@@ -23,8 +23,8 @@ $metadata = Get-Content -LiteralPath $metadataPath -Raw | ConvertFrom-Json
 if ([string]$metadata.version -notmatch '^\d+\.\d+\.\d+$') { throw 'The installer version is invalid.' }
 if (-not [Environment]::Is64BitOperatingSystem) { throw 'TreadmillRunner requires 64-bit Windows 11.' }
 $runtimeList = @(& dotnet --list-runtimes 2>$null)
-if ($LASTEXITCODE -ne 0 -or -not ($runtimeList -match '^Microsoft\.AspNetCore\.App 10\.')) {
-    throw 'Install the Microsoft ASP.NET Core Runtime 10 (Windows x64) from https://dotnet.microsoft.com/download/dotnet/10.0 and run this installer again.'
+if ($LASTEXITCODE -ne 0 -or -not ($runtimeList -match '^Microsoft\.AspNetCore\.App 11\.0\.\d+ \[')) {
+    throw 'Install the Microsoft ASP.NET Core Runtime 11 (Windows x64) from https://dotnet.microsoft.com/download/dotnet/11.0 and run this installer again.'
 }
 $privateProfiles = @(Get-NetConnectionProfile -ErrorAction SilentlyContinue | Where-Object NetworkCategory -eq 'Private')
 if ($privateProfiles.Count -eq 0) {

@@ -1,3 +1,4 @@
+using System.Globalization;
 using TreadmillRunner.Core.Profiles;
 
 namespace TreadmillRunner.Core.Control;
@@ -88,8 +89,8 @@ public sealed class HeartRateSpeedController(HeartRateControllerSettings setting
         return HeartRateSpeedDecision.None("Increases are disabled in decrease-only mode.");
 
       double target = AlignWithoutAggression(
-        input.CurrentSpeedKph + settings.IncreaseStepKph,
         input.CurrentSpeedKph,
+        settings.IncreaseStepKph,
         input.MinimumSpeedKph,
         input.MaximumSpeedKph,
         input.SpeedIncrementKph);
@@ -116,8 +117,8 @@ public sealed class HeartRateSpeedController(HeartRateControllerSettings setting
         return HeartRateSpeedDecision.None("Decrease cooldown is active.");
 
       double target = AlignWithoutAggression(
-        input.CurrentSpeedKph - settings.DecreaseStepKph,
         input.CurrentSpeedKph,
+        -settings.DecreaseStepKph,
         input.MinimumSpeedKph,
         input.MaximumSpeedKph,
         input.SpeedIncrementKph);
@@ -152,17 +153,24 @@ public sealed class HeartRateSpeedController(HeartRateControllerSettings setting
   }
 
   private static double AlignWithoutAggression(
-    double requested,
     double current,
+    double speedAdjustment,
     double minimum,
     double maximum,
     double increment)
   {
-    decimal bounded = Math.Clamp((decimal)requested, (decimal)minimum, (decimal)maximum);
-    decimal rawSteps = (bounded - (decimal)minimum) / (decimal)increment;
-    decimal steps = requested >= current ? decimal.Floor(rawSteps) : decimal.Ceiling(rawSteps);
-    return (double)((decimal)minimum + (steps * (decimal)increment));
+    decimal minimumSpeed = ToSpeedDecimal(minimum);
+    decimal speedIncrement = ToSpeedDecimal(increment);
+    decimal requested = ToSpeedDecimal(current) + ToSpeedDecimal(speedAdjustment);
+    decimal bounded = Math.Clamp(requested, minimumSpeed, ToSpeedDecimal(maximum));
+    decimal rawSteps = (bounded - minimumSpeed) / speedIncrement;
+    decimal steps = speedAdjustment >= 0 ? decimal.Floor(rawSteps) : decimal.Ceiling(rawSteps);
+    return (double)(minimumSpeed + (steps * speedIncrement));
   }
+
+  // Keep the nominal decimal values used by the device and settings across runtime versions.
+  private static decimal ToSpeedDecimal(double speed) =>
+    decimal.Parse(speed.ToString("R", CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture);
 
   private static void Validate(HeartRateSpeedControllerInput input)
   {

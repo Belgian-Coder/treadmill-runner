@@ -11,7 +11,7 @@ updated: 2026-08-23
 
 ## Host and lifecycle
 
-The existing Windows 11 VM is the only initial host. Proxmox passes the built-in RZ616/MediaTek controller as USB `0e8d:c616`. A framework-dependent .NET 10 `win-x64` ASP.NET Core application runs as `TreadmillRunnerGateway`, starts automatically, serves HTTP on port 5180, and remains healthy when the adapter or treadmill is absent. The installed VM already carries the pinned .NET 10 runtime; framework-dependent publication avoids applying the server RID to the hosted Blazor WebAssembly client and keeps update packages smaller.
+The existing Windows 11 VM is the only initial host. Proxmox passes the built-in RZ616/MediaTek controller as USB `0e8d:c616`. A framework-dependent .NET 11 `win-x64` ASP.NET Core application runs as `TreadmillRunnerGateway`, starts automatically, serves HTTP on port 5180, and remains healthy when the adapter or treadmill is absent. The installed VM already carries the pinned .NET 11 runtime; framework-dependent publication avoids applying the server RID to the hosted Blazor WebAssembly client and keeps update packages smaller.
 
 The service must pass BLE scanning and connection tests from Session 0 before login. If it cannot, production acceptance stops; automatic login is not an allowed workaround.
 

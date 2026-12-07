@@ -4,7 +4,7 @@ type: protocol-evidence
 status: reviewed
 owner: project
 audience: agent-and-developer
-updated: 2026-08-02
+updated: 2026-12-06
 ---
 
 # Workout import provenance
@@ -37,7 +37,7 @@ Evidence snapshot:
 
 ## Garmin FIT Workout
 
-The importer uses the official `Garmin.FIT.Sdk` NuGet package owned by Garmin, pinned to version `21.205.0` with lock-file content hash `jjpY3rO4M9/jduX6k5LSO7ACK/A5Yi0Mwh6m7wnksNkE2WEuc8puzNCT6l/2qScz17daR8eNdN7IFoseFMIqVQ==`.
+The importer uses the official `Garmin.FIT.Sdk` NuGet package owned by Garmin, pinned to version `21.223.0` with lock-file content hash `GZj2l9bV8KvBNQrQujLJg0ECtKnd+0dFjNMK9j3ViVWMgF+t/8RxkO9+tz8AkPICjGlKEYiD7y9VxUxotW+mgQ==`.
 
 Primary specifications:
 

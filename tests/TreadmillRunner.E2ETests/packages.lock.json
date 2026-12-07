@@ -1,7 +1,7 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "coverlet.collector": {
         "type": "Direct",
         "requested": "[6.0.4, )",
@@ -20,12 +20,12 @@
       },
       "Microsoft.Playwright.Xunit": {
         "type": "Direct",
-        "requested": "[1.61.0, )",
-        "resolved": "1.61.0",
-        "contentHash": "i2E7mz/dVWjomlYmmzE26iiOkt1xms+suaY3SDFJyS4cjBw1ZZqGdjAYbcggtAWzTqMw7sbjqZpbP9MbLsKX2Q==",
+        "requested": "[1.65.2, )",
+        "resolved": "1.65.2",
+        "contentHash": "lXqosxGYYLwd6/qsBdexV/AFCx8iAJxk6Cbu6S4DEtUipayYepw0DimM3TLUn7voWd1GSEdTPOCzyXFWQgQnMg==",
         "dependencies": {
-          "Microsoft.Playwright": "1.61.0",
-          "Microsoft.Playwright.TestAdapter": "1.61.0",
+          "Microsoft.Playwright": "1.65.2",
+          "Microsoft.Playwright.TestAdapter": "1.65.2",
           "xunit.extensibility.core": "2.8.0"
         }
       },
@@ -58,19 +58,18 @@
       },
       "Microsoft.Playwright": {
         "type": "Transitive",
-        "resolved": "1.61.0",
-        "contentHash": "VM149rQ2Pu+3xAzrO2gvh2WRgrWNbIl0jL9LG2oMC9xKUVYDnUrsh+E/5S+NQToVV4S+yhZ3NHsa6kf1PdHeag==",
+        "resolved": "1.65.2",
+        "contentHash": "kbjxVCf6p+ZBILrCq/mW4crhEQ+fNA0FCg9C6YF2RhqZ3l2CsX3eVSx2xd5WFP3FSXUHRMzlrhGEIYd6hkWyLg==",
         "dependencies": {
-          "Microsoft.Bcl.AsyncInterfaces": "6.0.0",
-          "System.ComponentModel.Annotations": "5.0.0"
+          "Microsoft.Bcl.AsyncInterfaces": "6.0.0"
         }
       },
       "Microsoft.Playwright.TestAdapter": {
         "type": "Transitive",
-        "resolved": "1.61.0",
-        "contentHash": "ExBrT7i3beXIEc44BeS0DvEPKhvazHqzRodh8+xW7AFH+i9I7thI9i0csi92qhXcBYQ1WuHxijylJtEvCuAOHg==",
+        "resolved": "1.65.2",
+        "contentHash": "PQGatgMvkyfwdunc9aaJJMrpoSm09vjUWpg2HKaixFLrT/POMEP6X3JjsE42hBZSYLgrze9VpZYUdod0yq0f1Q==",
         "dependencies": {
-          "Microsoft.Playwright": "1.61.0",
+          "Microsoft.Playwright": "1.65.2",
           "Microsoft.TestPlatform.ObjectModel": "17.3.0"
         }
       },
@@ -92,11 +91,6 @@
         "type": "Transitive",
         "resolved": "13.0.3",
         "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
-      },
-      "System.ComponentModel.Annotations": {
-        "type": "Transitive",
-        "resolved": "5.0.0",
-        "contentHash": "dMkqfy2el8A8/I76n2Hi1oBFEbG1SfxD2l5nhwXV3XjlnOmwxJlQbYpJH4W51odnU9sARCSAgv7S3CyAFMkpYg=="
       },
       "xunit.abstractions": {
         "type": "Transitive",

@@ -177,7 +177,7 @@ public sealed class OperationReceiptStore(IDbContextFactory<TreadmillRunnerDbCon
     CancellationToken cancellationToken = default)
   {
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-    return await context.Database.ExecuteSqlInterpolatedAsync($"""
+    return await context.Database.ExecuteSqlAsync($"""
       DELETE FROM OperationReceipts
       WHERE julianday(CreatedAtUtc) < julianday({olderThanUtc})
       """, cancellationToken);

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "dependencies": {
-    "net10.0": {
+    "net11.0": {
       "coverlet.collector": {
         "type": "Direct",
         "requested": "[6.0.4, )",
@@ -10,9 +10,9 @@
       },
       "Garmin.FIT.Sdk": {
         "type": "Direct",
-        "requested": "[21.205.0, )",
-        "resolved": "21.205.0",
-        "contentHash": "jjpY3rO4M9/jduX6k5LSO7ACK/A5Yi0Mwh6m7wnksNkE2WEuc8puzNCT6l/2qScz17daR8eNdN7IFoseFMIqVQ=="
+        "requested": "[21.223.0, )",
+        "resolved": "21.223.0",
+        "contentHash": "GZj2l9bV8KvBNQrQujLJg0ECtKnd+0dFjNMK9j3ViVWMgF+t/8RxkO9+tz8AkPICjGlKEYiD7y9VxUxotW+mgQ=="
       },
       "Microsoft.NET.Test.Sdk": {
         "type": "Direct",
@@ -114,7 +114,7 @@
       "treadmillrunner.protocols": {
         "type": "Project",
         "dependencies": {
-          "Garmin.FIT.Sdk": "[21.205.0, )",
+          "Garmin.FIT.Sdk": "[21.223.0, )",
           "TreadmillRunner.Core": "[1.0.0, )"
         }
       }

@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <TargetFramework>net11.0</TargetFramework>
+    <UseRuntimeAsync>false</UseRuntimeAsync>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <NoDefaultLaunchSettingsFile>true</NoDefaultLaunchSettingsFile>
     <StaticWebAssetProjectMode>Default</StaticWebAssetProjectMode>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
     <PublishTrimmed>true</PublishTrimmed>
+    <!-- Keep the .NET 11 interop diagnostic visible while existing browser recovery behavior is qualified. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);BL0016</WarningsNotAsErrors>
     <WasmEnableHotReload>false</WasmEnableHotReload>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>

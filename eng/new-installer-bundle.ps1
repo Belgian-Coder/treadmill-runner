@@ -41,8 +41,8 @@ INSTALL TREADMILLRUNNER
 
 1. Extract this complete ZIP to a normal folder.
 2. Make sure this Windows 11 x64 computer uses a Private network profile.
-3. Install Microsoft ASP.NET Core Runtime 10 x64 if it is not already installed:
-   https://dotnet.microsoft.com/download/dotnet/10.0
+3. Install Microsoft ASP.NET Core Runtime 11 x64 if it is not already installed:
+   https://dotnet.microsoft.com/download/dotnet/11.0
 4. Double-click Install-TreadmillRunner.cmd and approve the administrator prompt.
 
 The installer opens http://localhost:5180 when the service is ready.

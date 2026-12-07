@@ -246,7 +246,7 @@ try {
             [System.Text.UTF8Encoding]::new($false))
     }
     else {
-        $testAssembly = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net10.0\TreadmillRunner.E2ETests.dll"
+        $testAssembly = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net11.0\TreadmillRunner.E2ETests.dll"
         $gatewayExecutable = Join-Path $publishedHost 'TreadmillRunner.Gateway.exe'
         if (-not (Test-Path -LiteralPath $testAssembly) -or
             -not (Test-Path -LiteralPath $gatewayExecutable) -or
@@ -273,7 +273,7 @@ try {
     }
 
     if ($InstallBrowsers) {
-        $installer = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net10.0\playwright.ps1"
+        $installer = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net11.0\playwright.ps1"
         & $installer install chromium
         if ($LASTEXITCODE -ne 0) { throw 'Playwright Chromium installation failed.' }
     }

@@ -247,7 +247,7 @@ public sealed class LocalFirstExperienceStore(IDbContextFactory<TreadmillRunnerD
     RequireId(profileId, nameof(profileId));
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
     ProgressionRecommendationEntity[] entities = await context.ProgressionRecommendations
-      .FromSqlInterpolated($"""
+      .FromSql($"""
         SELECT "Id", "OperationId", "UserProfileId", "WorkoutSessionId", "Action",
           "Reason", "AlgorithmVersion", "EvidenceJson", "Status", "CreatedAtUtc",
           "DecidedAtUtc", "Version"
@@ -323,7 +323,7 @@ public sealed class LocalFirstExperienceStore(IDbContextFactory<TreadmillRunnerD
     if (take is < 1 or > 100) throw new ArgumentOutOfRangeException(nameof(take));
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
     BackupVerificationEntity[] entities = await context.BackupVerifications
-      .FromSqlInterpolated($"""
+      .FromSql($"""
         SELECT "Id", "LocalBackupPolicyId", "BackupPath", "Status", "Detail", "BackupBytes",
           "StartedAtUtc", "CompletedAtUtc"
         FROM "BackupVerifications"

@@ -169,7 +169,7 @@ public sealed class GarminActivityUploadStore(
   {
     await using TreadmillRunnerDbContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
     GarminActivityUploadJobEntity[] jobs = await context.GarminActivityUploadJobs
-      .FromSqlInterpolated($"SELECT * FROM GarminActivityUploadJobs WHERE UserProfileId = {profileId} ORDER BY CreatedAtUtc DESC LIMIT 25")
+      .FromSql($"SELECT * FROM GarminActivityUploadJobs WHERE UserProfileId = {profileId} ORDER BY CreatedAtUtc DESC LIMIT 25")
       .AsNoTracking()
       .ToArrayAsync(cancellationToken);
     Guid[] sessionIds = jobs.Select(item => item.WorkoutSessionId).ToArray();
@@ -188,7 +188,7 @@ public sealed class GarminActivityUploadStore(
     if (sessionId == Guid.Empty) throw new ArgumentException("A session ID is required.", nameof(sessionId));
     await using TreadmillRunnerDbContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
     GarminActivityUploadJobEntity? entity = await context.GarminActivityUploadJobs
-      .FromSqlInterpolated($"SELECT * FROM GarminActivityUploadJobs WHERE WorkoutSessionId = {sessionId} ORDER BY UpdatedAtUtc DESC, Id DESC LIMIT 1")
+      .FromSql($"SELECT * FROM GarminActivityUploadJobs WHERE WorkoutSessionId = {sessionId} ORDER BY UpdatedAtUtc DESC, Id DESC LIMIT 1")
       .AsNoTracking()
       .SingleOrDefaultAsync(cancellationToken);
     return entity is null ? null : Map(entity);
@@ -354,7 +354,7 @@ public sealed class GarminActivityUploadStore(
       if (remaining <= 0) break;
       string watermark = account.UploadFromUtc!.Value.ToString("yyyy-MM-dd HH:mm:ss.fffffffzzz", CultureInfo.InvariantCulture);
       WorkoutSessionEntity[] sessions = await context.WorkoutSessions
-        .FromSqlInterpolated($"SELECT s.* FROM WorkoutSessions AS s WHERE s.UserProfileId = {account.UserProfileId} AND s.SessionOrigin <> 'SystemTest' AND s.StartedAtUtc IS NOT NULL AND s.EndedAtUtc IS NOT NULL AND s.EndedAtUtc >= {watermark} AND (s.State = 'Completed' OR s.State = 'Stopped') AND NOT EXISTS (SELECT 1 FROM GarminActivityUploadJobs AS j WHERE j.WorkoutSessionId = s.Id) AND NOT EXISTS (SELECT 1 FROM PolarH10Recordings AS p WHERE p.WorkoutSessionId = s.Id AND p.Status NOT IN ('Merged','RemovalPending','Completed','Skipped','NotStarted')) ORDER BY s.EndedAtUtc LIMIT {remaining}")
+        .FromSql($"SELECT s.* FROM WorkoutSessions AS s WHERE s.UserProfileId = {account.UserProfileId} AND s.SessionOrigin <> 'SystemTest' AND s.StartedAtUtc IS NOT NULL AND s.EndedAtUtc IS NOT NULL AND s.EndedAtUtc >= {watermark} AND (s.State = 'Completed' OR s.State = 'Stopped') AND NOT EXISTS (SELECT 1 FROM GarminActivityUploadJobs AS j WHERE j.WorkoutSessionId = s.Id) AND NOT EXISTS (SELECT 1 FROM PolarH10Recordings AS p WHERE p.WorkoutSessionId = s.Id AND p.Status NOT IN ('Merged','RemovalPending','Completed','Skipped','NotStarted')) ORDER BY s.EndedAtUtc LIMIT {remaining}")
         .AsNoTracking()
         .ToArrayAsync(cancellationToken);
       candidates.AddRange(sessions.Select(session => (session.Id, session.UserProfileId, account.Id, session.EndedAtUtc!.Value)));
@@ -425,7 +425,7 @@ public sealed class GarminActivityUploadStore(
   public async Task<GarminActivityUploadJob?> LeaseNextAsync(DateTimeOffset nowUtc, TimeSpan leaseDuration, CancellationToken cancellationToken = default)
   {
     await using TreadmillRunnerDbContext context = await contextFactory.CreateDbContextAsync(cancellationToken);
-    await context.Database.ExecuteSqlInterpolatedAsync($"""
+    await context.Database.ExecuteSqlAsync($"""
       UPDATE GarminActivityUploadJobs
       SET Status = 'Pending',
           AttemptCount = max(0, AttemptCount - 1),
@@ -439,7 +439,7 @@ public sealed class GarminActivityUploadStore(
         AND julianday(LeaseExpiresAtUtc) <= julianday({nowUtc})
       """, cancellationToken);
     const string uncertainMutation = "The service restarted or timed out after a Garmin mutation may have begun; the outcome is unknown and will not be retried automatically.";
-    await context.Database.ExecuteSqlInterpolatedAsync($"""
+    await context.Database.ExecuteSqlAsync($"""
       UPDATE GarminActivityUploadJobs
       SET Status = 'Unknown',
           LastError = {uncertainMutation},
@@ -453,7 +453,7 @@ public sealed class GarminActivityUploadStore(
     for (var contentionAttempt = 0; contentionAttempt < 3; contentionAttempt++)
     {
       GarminActivityUploadJobEntity? candidate = await context.GarminActivityUploadJobs
-        .FromSqlInterpolated($"""
+        .FromSql($"""
           SELECT job.*
           FROM GarminActivityUploadJobs AS job
           WHERE job.Status = 'Pending'
@@ -477,7 +477,7 @@ public sealed class GarminActivityUploadStore(
       if (candidate is null) return null;
       int nextAttempt = candidate.AttemptCount + 1;
       DateTimeOffset leaseExpiresAtUtc = nowUtc.Add(leaseDuration);
-      int changed = await context.Database.ExecuteSqlInterpolatedAsync($"""
+      int changed = await context.Database.ExecuteSqlAsync($"""
         UPDATE GarminActivityUploadJobs
         SET Status = 'InFlight',
             AttemptCount = {nextAttempt},

@@ -1,6 +1,6 @@
 # TreadmillRunner
 
-TreadmillRunner is a local-first treadmill workout application for one Horizon Omega Z. A .NET 10 gateway runs on the existing Windows 11 VM, owns Bluetooth and workout state, and serves an install-free touch interface to browsers on the home network.
+TreadmillRunner is a local-first treadmill workout application for one Horizon Omega Z. A .NET 11 gateway runs on the existing Windows 11 VM, owns Bluetooth and workout state, and serves an install-free touch interface to browsers on the home network.
 
 The project combines a deterministic simulator with one exact Horizon Omega Z hardware adapter. On console software `S3.02` and Bluetooth firmware `V10.23.17`, owner-observed Stage 3 evidence verifies FTMS Start, Stop, speed, and incline with response-plus-fresh-telemetry confirmation. Pause remains disabled because it is not hardware verified. The treadmill safety key, physical Stop, and console remain authoritative.
 
@@ -26,7 +26,7 @@ The gateway owns active workout timing if a browser disappears. Browser controls
 
 ## Install on Windows
 
-For normal use, download `TreadmillRunner-<version>-Windows-x64.zip` from [GitHub Releases](https://github.com/belgian-coder/treadmill-runner/releases/latest), extract it, and run `Install-TreadmillRunner.cmd`. The installer asks for administrator approval, installs the Windows service, verifies readiness, and opens the dashboard. The NUC must run Windows 11 x64 on a **Private** household network with the [ASP.NET Core Runtime 10 x64](https://dotnet.microsoft.com/download/dotnet/10.0).
+For normal use, download `TreadmillRunner-<version>-Windows-x64.zip` from [GitHub Releases](https://github.com/belgian-coder/treadmill-runner/releases/latest), extract it, and run `Install-TreadmillRunner.cmd`. The installer asks for administrator approval, installs the Windows service, verifies readiness, and opens the dashboard. The NUC must run Windows 11 x64 on a **Private** household network with the [ASP.NET Core Runtime 11 x64](https://dotnet.microsoft.com/download/dotnet/11.0).
 
 See the [complete installation guide](docs/installation.md) for first-run enrollment, phone access, online GitHub updates, the protected local-feed fallback, signed offline ZIP updates, repair, and data retention. Never port-forward the dashboard or expose it to an untrusted network.
 
@@ -48,7 +48,7 @@ See the [complete installation guide](docs/installation.md) for first-run enroll
 ## Prerequisites
 
 - Windows 11
-- .NET SDK 10.0.110 or the patch selected by `global.json`
+- .NET SDK 11.0.100 or the patch selected by `global.json`
 - PowerShell 7 or Windows PowerShell 5.1
 - Python 3.12 for the deterministic validation harness
 - Node.js/npm for Playwright browser validation

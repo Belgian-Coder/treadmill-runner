@@ -10,8 +10,8 @@ $solution = Join-Path $projectRoot 'TreadmillRunner.slnx'
 Push-Location $projectRoot
 try {
     $sdkVersion = (& dotnet --version).Trim()
-    if (-not $sdkVersion.StartsWith('10.')) {
-        throw "TreadmillRunner requires .NET SDK 10.x; found $sdkVersion."
+    if (-not $sdkVersion.StartsWith('11.')) {
+        throw "TreadmillRunner requires .NET SDK 11.x; found $sdkVersion."
     }
 
     dotnet restore $solution --use-lock-file

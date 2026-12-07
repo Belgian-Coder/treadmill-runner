@@ -107,7 +107,7 @@ try {
     }
 
     if (-not [string]::IsNullOrWhiteSpace($BrowserFilter)) {
-        $testAssembly = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net10.0\TreadmillRunner.E2ETests.dll"
+        $testAssembly = Join-Path $projectRoot "tests\TreadmillRunner.E2ETests\bin\$Configuration\net11.0\TreadmillRunner.E2ETests.dll"
         $gatewayExecutable = Join-Path $projectRoot 'artifacts\e2e-host\TreadmillRunner.Gateway.exe'
         $gatewayPublishStamp = Join-Path $projectRoot 'artifacts\e2e-host\.publish-complete'
         $browserBuildIsCurrent = (Test-Path -LiteralPath $testAssembly -PathType Leaf) -and

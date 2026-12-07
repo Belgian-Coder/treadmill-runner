@@ -518,7 +518,7 @@ public sealed class SessionStore(
     HeartRateZone[] effectiveZones = heartRateZones?.ToArray() ?? ReadProfileHeartRateZones(entity.ControllerConfigurationJson);
 
     SessionEventEntity[] events = await context.SessionEvents
-      .FromSqlInterpolated($"""
+      .FromSql($"""
         SELECT *
         FROM "SessionEvents"
         WHERE "WorkoutSessionId" = {sessionId}
@@ -729,7 +729,7 @@ public sealed class SessionStore(
       .OrderBy(sample => sample.Sequence)
       .ToListAsync(cancellationToken);
     entity.Events = await context.SessionEvents
-      .FromSqlInterpolated($"""
+      .FromSql($"""
         SELECT *
         FROM "SessionEvents"
         WHERE "WorkoutSessionId" = {entity.Id}
@@ -1156,7 +1156,7 @@ public sealed class SessionStore(
     SessionRecoveryCheckpoint checkpoint,
     string checkpointJson,
     CancellationToken cancellationToken) =>
-    context.Database.ExecuteSqlInterpolatedAsync($"""
+    context.Database.ExecuteSqlAsync($"""
       UPDATE "WorkoutSessions"
       SET "RecoveryCheckpointJson" = {checkpointJson},
           "RecoveryCheckpointUpdatedAtUtc" = CASE

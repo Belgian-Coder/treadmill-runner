@@ -58,7 +58,7 @@ public sealed class PremadePlanEndpointTests(PlanningGatewayFactory factory)
         .SingleAsync(revision => revision.WorkoutProgramId == secondProgramId);
       Assert.Equal("Getting Started", storedRevision.Name);
       const string legacyName = "Getting Started · Copy 2";
-      await context.Database.ExecuteSqlInterpolatedAsync(
+      await context.Database.ExecuteSqlAsync(
         $"UPDATE WorkoutProgramRevisions SET Name = {legacyName} WHERE Id = {storedRevision.Id}");
     }
 

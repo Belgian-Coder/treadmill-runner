@@ -11,8 +11,8 @@ $projectRoot = [System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $webProjectRoot = [System.IO.Path]::GetFullPath((Join-Path $projectRoot 'src\TreadmillRunner.Web'))
 $expectedPrefix = $webProjectRoot + [System.IO.Path]::DirectorySeparatorChar
 $generatedPaths = @(
-    (Join-Path $webProjectRoot "obj\$Configuration\net10.0"),
-    (Join-Path $webProjectRoot "bin\$Configuration\net10.0")
+    (Join-Path $webProjectRoot "obj\$Configuration\net11.0"),
+    (Join-Path $webProjectRoot "bin\$Configuration\net11.0")
 )
 
 foreach ($path in $generatedPaths) {

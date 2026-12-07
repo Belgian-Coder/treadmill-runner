@@ -199,7 +199,7 @@ public sealed class PolarH10RecordingStore(IDbContextFactory<TreadmillRunnerDbCo
   {
     if (leaseDuration <= TimeSpan.Zero) throw new ArgumentOutOfRangeException(nameof(leaseDuration));
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-    await context.Database.ExecuteSqlInterpolatedAsync($"""
+    await context.Database.ExecuteSqlAsync($"""
       UPDATE PolarH10Recordings
       SET LeaseExpiresAtUtc = NULL, AvailableAtUtc = {nowUtc}, UpdatedAtUtc = {nowUtc}
       WHERE LeaseExpiresAtUtc IS NOT NULL AND julianday(LeaseExpiresAtUtc) <= julianday({nowUtc})
@@ -207,7 +207,7 @@ public sealed class PolarH10RecordingStore(IDbContextFactory<TreadmillRunnerDbCo
       """, cancellationToken);
     for (var contentionAttempt = 0; contentionAttempt < 3; contentionAttempt++)
     {
-      PolarH10RecordingEntity? row = await context.PolarH10Recordings.FromSqlInterpolated($"""
+      PolarH10RecordingEntity? row = await context.PolarH10Recordings.FromSql($"""
         SELECT * FROM PolarH10Recordings
         WHERE (Status IN ('StartPending','StopPending','AwaitingDevice','Downloading','Downloaded','Merged','RemovalPending','DiscardCleanupPending','Retryable')
           OR (Status = 'Recording' AND Origin = 'Automatic' AND (WorkoutSessionId IS NULL OR NOT EXISTS (
@@ -219,7 +219,7 @@ public sealed class PolarH10RecordingStore(IDbContextFactory<TreadmillRunnerDbCo
         """).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
       if (row is null) return null;
       DateTimeOffset expires = nowUtc.Add(leaseDuration);
-      int changed = await context.Database.ExecuteSqlInterpolatedAsync($"""
+      int changed = await context.Database.ExecuteSqlAsync($"""
         UPDATE PolarH10Recordings SET LeaseExpiresAtUtc = {expires}, AttemptCount = {row.AttemptCount + 1}, UpdatedAtUtc = {nowUtc}, Version = {row.Version + 1}
         WHERE Id = {row.Id} AND Version = {row.Version} AND LeaseExpiresAtUtc IS NULL
         """, cancellationToken);

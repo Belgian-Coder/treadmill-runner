@@ -393,11 +393,10 @@
 
         if (firstRender)
         {
-            await JS.InvokeVoidAsync("treadmillRunnerView.scrollToCurrentHash");
-
-            pwaReference = DotNetObjectReference.Create(this);
             try
             {
+                await JS.InvokeVoidAsync("treadmillRunnerView.scrollToCurrentHash");
+                pwaReference = DotNetObjectReference.Create(this);
                 pwaStatus = await JS.InvokeAsync<PwaStatusModel>("treadmillRunnerPwa.initialize", pwaReference);
                 await InvokeAsync(StateHasChanged);
             }

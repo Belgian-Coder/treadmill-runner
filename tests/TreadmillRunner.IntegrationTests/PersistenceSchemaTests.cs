@@ -87,7 +87,7 @@ public sealed class PersistenceSchemaTests : IAsyncLifetime
     activeEnrollmentId = active.Enrollment.Id;
     await using (TreadmillRunnerDbContext staleContext = await factory.CreateDbContextAsync())
     {
-      await staleContext.Database.ExecuteSqlInterpolatedAsync(
+      await staleContext.Database.ExecuteSqlAsync(
         $"UPDATE DeviceEnrollments SET IsArchived = 1, ArchivedAtUtc = {now}, Version = Version + 1 WHERE Id = {archivedEnrollmentId}");
       await staleContext.GetService<IMigrator>().MigrateAsync();
     }
@@ -181,7 +181,7 @@ public sealed class PersistenceSchemaTests : IAsyncLifetime
     await using (TreadmillRunnerDbContext metricGuard = await factory.CreateDbContextAsync())
     {
       string rejectedUnit = "Imperial";
-      await Assert.ThrowsAsync<SqliteException>(() => metricGuard.Database.ExecuteSqlInterpolatedAsync(
+      await Assert.ThrowsAsync<SqliteException>(() => metricGuard.Database.ExecuteSqlAsync(
         $"UPDATE UserProfiles SET UnitSystem = {rejectedUnit} WHERE Id = {olderProfileId}"));
     }
 
@@ -440,9 +440,9 @@ public sealed class PersistenceSchemaTests : IAsyncLifetime
 
     await using (var rawContext = await factory.CreateDbContextAsync())
     {
-      await Assert.ThrowsAsync<SqliteException>(() => rawContext.Database.ExecuteSqlInterpolatedAsync(
+      await Assert.ThrowsAsync<SqliteException>(() => rawContext.Database.ExecuteSqlAsync(
         $"UPDATE WorkoutRevisions SET DefinitionJson = '{{}}' WHERE Id = {revisionId}"));
-      await Assert.ThrowsAsync<SqliteException>(() => rawContext.Database.ExecuteSqlInterpolatedAsync(
+      await Assert.ThrowsAsync<SqliteException>(() => rawContext.Database.ExecuteSqlAsync(
         $"DELETE FROM WorkoutRevisions WHERE Id = {revisionId}"));
     }
   }

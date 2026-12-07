@@ -1,6 +1,6 @@
 # TreadmillRunner project context
 
-TreadmillRunner is a .NET 10 Windows-local gateway and browser UI for one Horizon Omega Z. Start with [the reviewed project package](docs/project/project-context.md), [the decisions](docs/project/decision-record.md), and [the story backlog](docs/project/backlog.md).
+TreadmillRunner is a .NET 11 Windows-local gateway and browser UI for one Horizon Omega Z. Start with [the reviewed project package](docs/project/project-context.md), [the decisions](docs/project/decision-record.md), and [the story backlog](docs/project/backlog.md).
 
 TR-031 keeps household improvements local: profile-owned display/cue/goal settings, deterministic session insights and progression receipts, isolated verified backup rotation to an absolute local/UNC folder, combined operations health, and confirmation-only assigned-sensor quick start. TR-033 adds Stop-backed resumable Pause, explicit keep/reset/end decisions, idempotent installed plans, compact plan details, and Plan-owned scheduling. No new cloud integration or mandatory internet dependency is introduced.
 

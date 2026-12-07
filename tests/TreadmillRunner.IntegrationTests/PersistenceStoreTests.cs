@@ -478,7 +478,7 @@ public sealed class PersistenceStoreTests : IAsyncLifetime
     Assert.Equal(addRevision.Id, selected!.WorkoutRevisionId);
 
     await using var context = await _factory.CreateDbContextAsync();
-    await context.Database.ExecuteSqlInterpolatedAsync(
+    await context.Database.ExecuteSqlAsync(
       $"UPDATE CalendarExceptions SET Kind = {"99"} WHERE CalendarSeriesId = {series.Id}");
     await Assert.ThrowsAsync<InvalidOperationException>(() => store.FindAsync(series.Id));
   }

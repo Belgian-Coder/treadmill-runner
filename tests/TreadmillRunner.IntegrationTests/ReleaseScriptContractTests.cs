@@ -132,7 +132,7 @@ public sealed class ReleaseScriptContractTests
     Assert.Contains("offline-update.zip", package, StringComparison.Ordinal);
     Assert.Contains("NoCompression", package, StringComparison.Ordinal);
     Assert.Contains("#Requires -RunAsAdministrator", installer, StringComparison.Ordinal);
-    Assert.Contains("Microsoft\\.AspNetCore\\.App 10", installer, StringComparison.Ordinal);
+    Assert.Contains("Microsoft\\.AspNetCore\\.App 11", installer, StringComparison.Ordinal);
     Assert.Contains("NetworkCategory -eq 'Private'", installer, StringComparison.Ordinal);
     Assert.Contains("TreadmillRunner setup", installer, StringComparison.Ordinal);
     Assert.Contains("INSTALL.txt", installerBundle, StringComparison.Ordinal);

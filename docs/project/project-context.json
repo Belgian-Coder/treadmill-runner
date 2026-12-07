@@ -6,7 +6,7 @@
   "reviewed_at": "2026-08-02",
   "status": "reviewed-implementation-context",
   "technologies": [
-    ".NET 10.0.110",
+    ".NET 11.0.100",
     "C#",
     "ASP.NET Core and Kestrel",
     "Blazor WebAssembly",

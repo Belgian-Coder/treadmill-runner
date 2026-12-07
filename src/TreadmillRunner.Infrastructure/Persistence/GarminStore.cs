@@ -319,7 +319,7 @@ public sealed class GarminStore(IDbContextFactory<TreadmillRunnerDbContext> cont
     CancellationToken cancellationToken = default)
   {
     await using var context = await contextFactory.CreateDbContextAsync(cancellationToken);
-    await context.Database.ExecuteSqlInterpolatedAsync($"""
+    await context.Database.ExecuteSqlAsync($"""
       UPDATE GarminSyncItems
       SET Status = 'Failed',
           AvailableAtUtc = {nowUtc},
@@ -333,7 +333,7 @@ public sealed class GarminStore(IDbContextFactory<TreadmillRunnerDbContext> cont
     for (var contentionAttempt = 0; contentionAttempt < 3; contentionAttempt++)
     {
       GarminSyncItemEntity? item = await context.GarminSyncItems
-        .FromSqlInterpolated($"""
+        .FromSql($"""
           SELECT *
           FROM GarminSyncItems
           WHERE (Status = 'Pending' OR Status = 'Failed')
@@ -348,7 +348,7 @@ public sealed class GarminStore(IDbContextFactory<TreadmillRunnerDbContext> cont
 
       int nextAttempt = item.AttemptCount + 1;
       DateTimeOffset leaseExpiresAtUtc = nowUtc + leaseDuration;
-      int changed = await context.Database.ExecuteSqlInterpolatedAsync($"""
+      int changed = await context.Database.ExecuteSqlAsync($"""
         UPDATE GarminSyncItems
         SET Status = 'InFlight',
             AttemptCount = {nextAttempt},
@@ -360,7 +360,7 @@ public sealed class GarminStore(IDbContextFactory<TreadmillRunnerDbContext> cont
         """, cancellationToken);
       if (changed == 0) continue;
 
-      await context.Database.ExecuteSqlInterpolatedAsync($"""
+      await context.Database.ExecuteSqlAsync($"""
         UPDATE GarminAccountLinks
         SET LastSyncAttemptAtUtc = {nowUtc}, UpdatedAtUtc = {nowUtc}
         WHERE Id = {item.GarminAccountLinkId}
