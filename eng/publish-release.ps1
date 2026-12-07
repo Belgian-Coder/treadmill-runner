@@ -113,7 +113,7 @@ try {
         'tools\garmin\THIRD-PARTY-NOTICES.md',
         'build-metadata.json',
         'wwwroot\app.css',
-        'wwwroot\_framework\blazor.webassembly.js')) {
+        'wwwroot\_framework\blazor.web.js')) {
         if (-not (Test-Path -LiteralPath (Join-Path $publishPath $required) -PathType Leaf)) {
             throw "Published release is missing $required."
         }
